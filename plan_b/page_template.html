@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job hunt board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column of sections; roles as a scannable table, outreach as contact cards with the email inside, gaps as a fix list. */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#16211f; --muted:#5d6b68; --line:#d9e0de;
+  --accent:#0f5c63; --accent-ink:#ffffff; --accent-soft:#e2eeee;
+  --good:#1f7a4d; --good-soft:#e1f1e8; --warn:#9a6200; --warn-soft:#f6ecd6; --bad:#a23a2e; --bad-soft:#f5e3df;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#101615; --surface:#182120; --ink:#e7eeec; --muted:#9aa9a6; --line:#2b3836;
+  --accent:#6fc3c9; --accent-ink:#0b1b1c; --accent-soft:#1d3336;
+  --good:#6fcf9b; --good-soft:#173326; --warn:#e5b65a; --warn-soft:#3a2f14; --bad:#ef9486; --bad-soft:#3d1f1b; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#101615; --surface:#182120; --ink:#e7eeec; --muted:#9aa9a6; --line:#2b3836;
+  --accent:#6fc3c9; --accent-ink:#0b1b1c; --accent-soft:#1d3336;
+  --good:#6fcf9b; --good-soft:#173326; --warn:#e5b65a; --warn-soft:#3a2f14; --bad:#ef9486; --bad-soft:#3d1f1b; color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+main{max-width:1060px;margin:0 auto;padding:28px 20px 64px;display:flex;flex-direction:column;gap:36px}
+h1{font-family:var(--display);font-size:34px;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:22px;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-size:18px;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sub{color:var(--muted);max-width:65ch}
+.head{display:flex;flex-direction:column;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile b{font-family:var(--display);font-size:28px;display:block;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--ink)}
+section{display:flex;flex-direction:column;gap:14px}
+.note{background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;max-width:80ch}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.apply{background:var(--good-soft);color:var(--good)} .maybe{background:var(--warn-soft);color:var(--warn)}
+.founder{background:var(--good-soft);color:var(--good)} .shared,.careers{background:var(--accent-soft);color:var(--accent)} .missing{background:var(--bad-soft);color:var(--bad)}
+.btn{display:inline-block;text-decoration:none;font:600 13px var(--body);padding:7px 13px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{font-size:12px;padding:4px 9px;border-radius:6px}
+.btn.ok{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.btn.skip{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.btn.muted{background:transparent;color:var(--muted);border-color:var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 12px;border-radius:999px;font:600 13px var(--body);cursor:pointer}
+.tab.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--surface);padding:10px 14px;border-radius:10px;font-size:13px;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;padding:3px 8px;font:600 12px var(--body);cursor:pointer}
+.bench{background:var(--surface);border:1px solid var(--accent);border-left:5px solid var(--accent);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.bench-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.bench-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.bench-box b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:3px}
+.bench-box span{font-size:13.5px;color:var(--ink)}
+.pill.free{background:var(--good-soft);color:var(--good)} .pill.paid{background:var(--bad-soft);color:var(--bad)} .pill.equity{background:var(--warn-soft);color:var(--warn)}
+.pill.cat{background:var(--accent-soft);color:var(--accent)} .pill.watch{background:var(--line);color:var(--muted)}
+.pill.match{background:var(--good-soft);color:var(--good)} .pill.partial{background:var(--warn-soft);color:var(--warn)} .pill.mismatch{background:var(--bad-soft);color:var(--bad)}
+.elig-list{margin:5px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.35}
+.elig-list li{display:flex;gap:5px;align-items:flex-start}
+.elig-ic{font-weight:700;flex-shrink:0;width:13px;text-align:center}
+.elig-yes .elig-ic{color:var(--good)} .elig-warn .elig-ic{color:var(--warn)} .elig-no .elig-ic{color:var(--bad)}
+.elig-no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.what{color:var(--muted);font-size:14px}
+dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px}
+dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere;min-width:0} .cards>*{min-width:0} dd .pill{white-space:normal} .row{flex-wrap:wrap}
+.mono{font-family:var(--mono);font-size:13px}
+.caution{background:var(--bad-soft);color:var(--ink);border-left:4px solid var(--bad);padding:8px 12px;border-radius:6px;font-size:14px}
+details{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:14px}
+pre{margin:0;padding:4px 12px 12px;white-space:pre-wrap;font-family:var(--body);font-size:14px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gap{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.4fr);gap:16px}
+.gap h3{font-size:16px} .gap small{color:var(--muted);display:block;margin-top:6px}
+.built{background:var(--good-soft);color:var(--good)} .needs{background:var(--warn-soft);color:var(--warn)} .open{background:var(--bad-soft);color:var(--bad)} .parked{background:var(--line,#e3e6e4);color:var(--muted,#5b6764)}
+.list{margin:0;padding-left:20px;max-width:75ch;display:flex;flex-direction:column;gap:6px}
+td.num{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
+.gap .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;display:block;margin-bottom:2px}
+@media (max-width:760px){ .gap{grid-template-columns:1fr} h1{font-size:27px} }
+footer{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>Job hunt board</h1>
+    <p class="sub">Where the job hunt stands: roles worth applying to and the resume built for each, outreach emails with every link and contact found, this week's funding rounds, and what is built, waiting on you, or still open. <strong id="stamp"></strong></p>
+    <div class="tiles" id="tiles"></div>
+    <nav><a href="#roles">Roles</a><a href="#fellowships">Fellowships &amp; LDPs</a><a href="#eligibility">Eligibility</a><a href="#resumes">Resumes</a><a href="#outreach">Outreach</a><a href="#funding">Funding radar</a><a href="#lookup">Lookup services</a><a href="#fallback">Fallbacks</a><a href="#gaps">Gaps and fixes</a><a href="#system">How the system works</a></nav>
+  </div>
+
+  <section id="roles">
+    <h2>Roles to apply to</h2>
+    <p class="sub" id="roleSub">Open each link to confirm the posting is still live. Mark roles <strong>Applied</strong> or <strong>Skip</strong> to clear them from your active queue. Leadership programs &amp; fellowships have been moved to their dedicated section below.</p>
+    <div class="tabs" id="roleTabs">
+      <button class="tab active" type="button" data-rtab="active">Active</button>
+      <button class="tab" type="button" data-rtab="match">You Match</button>
+      <button class="tab" type="button" data-rtab="applied">Applied</button>
+      <button class="tab" type="button" data-rtab="skipped">Skipped</button>
+      <button class="tab" type="button" data-rtab="all">All</button>
+      <button class="btn ghost sm" type="button" id="exportStatusBtn" style="margin-left:auto" title="Save status JSON to drop into plan_b/work/role_status.json">Export status JSON</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Status</th><th>Role</th><th>Where &amp; Pay</th><th>Eligibility (Match?)</th><th>Why</th><th>Actions</th></tr></thead><tbody id="roleRows"></tbody></table></div>
+  </section>
+
+  <section id="fellowships">
+    <h2>Fellowships, Grants &amp; Leadership Development Programs</h2>
+    <p class="sub">Dedicated track for rotational Leadership Development Programs (LDPs), AI/builder fellowships, and non-dilutive grants—strictly separated into <strong>Free to Apply</strong> vs. <strong>Costs Money / Equity</strong>, with matching roles re-allocated from the main board.</p>
+    <div id="fellBench"></div>
+    <div class="tabs" id="fellTabs">
+      <button class="tab active" type="button" data-ftab="active">Active</button>
+      <button class="tab" type="button" data-ftab="match">You Match</button>
+      <button class="tab" type="button" data-ftab="free">Free to Apply</button>
+      <button class="tab" type="button" data-ftab="cost">Costs Money / Equity</button>
+      <button class="tab" type="button" data-ftab="leadership">Leadership LDPs</button>
+      <button class="tab" type="button" data-ftab="fellowship">Fellowships</button>
+      <button class="tab" type="button" data-ftab="grant">Grants</button>
+      <button class="tab" type="button" data-ftab="applied">Applied</button>
+      <button class="tab" type="button" data-ftab="skipped">Skipped</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Cost &amp; Track</th><th>Program</th><th>Deadline &amp; Award</th><th>Eligibility (Match?)</th><th>Fit &amp; Notes</th><th>Actions</th></tr></thead><tbody id="fellRows"></tbody></table></div>
+  </section>
+
+  <section id="eligibility">
+    <h2>Eligibility Check — Bullet-Point Match Matrix</h2>
+    <p class="sub" id="eligSub">Side-by-side eligibility audit for every active role, fellowship, grant, and leadership program against your baseline profile.</p>
+    <div id="eligBaseline"></div>
+    <div class="tabs" id="eligTabs">
+      <button class="tab active" type="button" data-etab="all">All Active</button>
+      <button class="tab" type="button" data-etab="match">You Match</button>
+      <button class="tab" type="button" data-etab="partial">Partial — Check</button>
+      <button class="tab" type="button" data-etab="mismatch">Mismatch / Risk</button>
+      <button class="tab" type="button" data-etab="roles">Roles Only</button>
+      <button class="tab" type="button" data-etab="fellowships">Fellowships &amp; LDPs Only</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Match Verdict</th><th>Opportunity</th><th>Track</th><th>Bullet-Point Eligibility Checklist</th><th>Actions</th></tr></thead><tbody id="eligRows"></tbody></table></div>
+  </section>
+
+  <section id="resumes">
+    <h2>Resumes</h2>
+    <p class="sub">One page each, built only from lines in your master file (profile\resume_bank.json). The files are in output\resumes on your computer, one folder per role, each with notes. The last column is what the posting asks for that the resume does not show: decide whether you have it before you apply.</p>
+    <div class="tablewrap"><table style="table-layout:fixed"><thead><tr><th style="width:17%">For</th><th style="width:21%">File</th><th style="width:27%">Leads with</th><th style="width:35%">Asked for, not shown</th></tr></thead><tbody id="resumeRows"></tbody></table></div>
+  </section>
+
+  <section id="outreach">
+    <h2>Outreach emails</h2>
+    <p class="sub">The emails below, each checked against your fact bank and the research by a separate reviewer. Nothing has been sent. Confirm the founder's name, fill in the address where none was found, and read each one in your own voice first.</p>
+    <p class="note">Nothing is sent automatically. Save drafts to your own mailbox and review before sending.</p>
+    <div class="cards" id="cards"></div>
+    <h3 style="margin-top:28px">Waiting for you in Telegram (plan A)</h3>
+    <p class="sub">Written in Plan A's runs. Use Open in Gmail to compose a copy directly, or mark Sent / Skip in Telegram.</p>
+    <div class="tablewrap"><table><thead><tr><th>Company</th><th>Subject</th><th>To</th><th>Written</th><th>Email</th></tr></thead><tbody id="tgRows"></tbody></table></div>
+  </section>
+
+  <section id="funding">
+    <h2>Funding radar</h2>
+    <p class="sub">Indian startup equity rounds reported in the last 10 days (Plan B + Plan A funding radar). Series C and later, debt and grants are left out.</p>
+    <div class="tablewrap"><table><thead><tr><th>Startup</th><th>Stage</th><th>Amount</th><th>Sector</th><th>City</th><th>Founders</th><th>Links</th></tr></thead><tbody id="fundRows"></tbody></table></div>
+  </section>
+
+  <section id="lookup">
+    <h2>Lookup services</h2>
+    <p class="sub">The chain tries each service that has a key, in order, and moves on when one runs out or finds nothing. Services without a key are skipped. The automatic lookup needs an API key; a service that only offers a website can still be used by Claude through the desktop browser, a few lookups a day, once you are signed in there.</p>
+    <div class="tablewrap"><table><thead><tr><th>Order</th><th>Service</th><th>Free allowance</th><th>Status</th><th>Name in .env</th><th>Sign up</th></tr></thead><tbody id="lookRows"></tbody></table></div>
+  </section>
+
+  <section id="fallback">
+    <h2>When a model or service runs out</h2>
+    <p class="sub">Each kind of work has its own chain. Plan A uses the first model that still has allowance and moves down the list when one runs out. When the whole chain is used up, the work stops at that item and the next run resumes from it. Only models your keys can reach are used, so the list on your machine may be shorter; run python run.py models to see it.</p>
+    <div class="tablewrap"><table><thead><tr><th>Work</th><th>Order tried</th><th>When all are used up</th></tr></thead><tbody id="fbRows"></tbody></table></div>
+    <p class="sub">Every unfinished item is written to output\pending.md with the reason and the fix. Waiting items resume by themselves; pending items are retried and may need you; blocked items need you.</p>
+  </section>
+
+  <section id="gaps">
+    <h2>What the system cannot look up yet</h2>
+    <p class="sub">Each gap, where it stands now, and the way around it.</p>
+    <div id="gapList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+  <section id="system">
+    <h2>How the system works</h2>
+    <p class="sub">Three ways to run it, the numbers so far, and what is still unproven.</p>
+    <div class="cards" id="planCards"></div>
+    <h3>The numbers so far</h3>
+    <div class="tablewrap" style="max-width:560px"><table style="min-width:0"><tbody id="numRows"></tbody></table></div>
+    <h3>Not proven yet</h3>
+    <ul id="unproven" class="list"></ul>
+    <h3>Your routine</h3>
+    <div class="tablewrap"><table style="min-width:0"><tbody id="routineRows"></tbody></table></div>
+    <h3>When to change course</h3>
+    <ul id="decide" class="list"></ul>
+  </section>
+  <footer>Rebuilt after every change and every plan B run from the files in the project folder. Company facts come from the research notes in plan_b\work; figures marked low-confidence there are labelled here.</footer>
+</main>
+<div class="toast" id="toast"><span id="toastMsg"></span><button type="button" id="toastUndo">Undo</button></div>
+<script>
+const DATA = /*DATA*/;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ext = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : "";
+const withAddr = DATA.outreach.filter(o => o.to).length;
+document.getElementById("stamp").textContent = "Updated " + DATA.stamp + ".";
+if (DATA.guide && DATA.guide.role_sub) document.getElementById("roleSub").textContent = DATA.guide.role_sub;
+
+const STORE_KEY = "jobhunt_role_status_v1";
+const loadStatus = () => {
+  const base = Object.assign({}, DATA.role_status || {});
+  try { Object.assign(base, JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); } catch (e) {}
+  return base;
+};
+let roleStatus = loadStatus();
+let activeTab = "active";
+let activeFellTab = "active";
+let activeEligTab = "all";
+let lastAction = null;
+let toastTimer = null;
+const saveStatus = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(roleStatus)); } catch (e) {} };
+const rKey = r => r.url || (r.company + "|" + r.role);
+const fKey = f => f.url || ("fell|" + f.id);
+const FELL_ITEMS = (DATA.fellowships && DATA.fellowships.items) ? DATA.fellowships.items : [];
+
+function renderEligCell(item) {
+  const m = item.elig_match || "partial";
+  const lbl = item.elig_label || (m === "match" ? "Match" : m === "mismatch" ? "Mismatch" : "Partial — Check");
+  const ic = m === "match" ? "✓ " : m === "mismatch" ? "✗ " : "⚠ ";
+  const bullets = (item.eligibility || []).map(b => {
+    const cls = b.ok === "yes" ? "elig-yes" : b.ok === "no" ? "elig-no" : "elig-warn";
+    const sym = b.ok === "yes" ? "✓" : b.ok === "no" ? "✗" : "⚠";
+    return `<li class="${cls}"><span class="elig-ic">${sym}</span><span>${esc(b.text)}</span></li>`;
+  }).join("");
+  return `<span class="pill ${esc(m)}">${ic}${esc(lbl)}</span>${bullets ? `<ul class="elig-list">${bullets}</ul>` : ""}`;
+}
+
+function showToast(msg, prevKey, prevVal) {
+  lastAction = { key: prevKey, val: prevVal };
+  document.getElementById("toastMsg").textContent = msg;
+  const el = document.getElementById("toast");
+  el.style.display = "flex";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = "none"; }, 5500);
+}
+document.getElementById("toastUndo").onclick = () => {
+  if (!lastAction) return;
+  if (lastAction.val) roleStatus[lastAction.key] = lastAction.val;
+  else delete roleStatus[lastAction.key];
+  saveStatus();
+  document.getElementById("toast").style.display = "none";
+  renderRoles();
+  renderFellowships();
+  renderEligibility();
+};
+
+function renderBench() {
+  const b = DATA.fellowships && DATA.fellowships.benchmark;
+  const el = document.getElementById("fellBench");
+  if (!b || !el) return;
+  el.innerHTML = `<div class="bench">
+    <div><h3>${esc(b.title)}</h3><p class="what">${esc(b.subtitle)}</p></div>
+    <div class="bench-grid">${(b.metrics || []).map(m => `<div class="bench-box"><b>${esc(m.label)}</b><span>${esc(m.value)}</span></div>`).join("")}</div>
+    <p style="font-size:13.5px;color:var(--ink)"><strong>Comparison Rubric:</strong> ${esc(b.compare_note)}</p>
+  </div>`;
+}
+
+function renderEligBaseline() {
+  const ep = DATA.eligibility_profile;
+  const el = document.getElementById("eligBaseline");
+  if (!ep || !el) return;
+  el.innerHTML = `<div class="bench">
+    <div><h3>Your Baseline Eligibility Profile</h3><p class="what">${esc(ep.summary)}</p></div>
+    <div class="bench-grid">${(ep.criteria || []).map(c => `<div class="bench-box"><b>${esc(c.label)}</b><span>${esc(c.value)}</span></div>`).join("")}</div>
+  </div>`;
+}
+
+function renderEligibility() {
+  const all = [];
+  DATA.roles.forEach(r => {
+    const k = rKey(r);
+    if ((roleStatus[k] || "active") !== "active") return;
+    all.push({
+      kind: "roles",
+      trackLabel: r.tier === "apply" ? "Apply Role" : "Maybe Role",
+      trackCls: r.tier === "apply" ? "apply" : "maybe",
+      name: r.role,
+      org: r.company,
+      sub: r.where + (r.pay && r.pay !== "Not stated" ? " · " + r.pay : ""),
+      url: r.url,
+      key: k,
+      elig_match: r.elig_match || "partial",
+      elig_label: r.elig_label || "Partial — Check",
+      eligibility: r.eligibility || []
+    });
+  });
+  const catNames = { leadership: "Leadership LDP", fellowship: "Fellowship", grant: "Grant" };
+  FELL_ITEMS.forEach(f => {
+    const k = fKey(f);
+    if ((roleStatus[k] || "active") !== "active") return;
+    all.push({
+      kind: "fellowships",
+      trackLabel: catNames[f.category] || "Fellowship",
+      trackCls: "cat",
+      name: f.name,
+      org: f.org,
+      sub: f.deadline + " · " + f.cost_label,
+      url: f.url,
+      key: k,
+      elig_match: f.elig_match || "partial",
+      elig_label: f.elig_label || "Partial — Check",
+      eligibility: f.eligibility || []
+    });
+  });
+  const rank = { match: 0, partial: 1, mismatch: 2 };
+  all.sort((a, b) => (rank[a.elig_match] ?? 1) - (rank[b.elig_match] ?? 1));
+
+  const ec = {
+    all: all.length,
+    match: all.filter(x => x.elig_match === "match").length,
+    partial: all.filter(x => x.elig_match === "partial").length,
+    mismatch: all.filter(x => x.elig_match === "mismatch").length,
+    roles: all.filter(x => x.kind === "roles").length,
+    fellowships: all.filter(x => x.kind === "fellowships").length
+  };
+  const elabels = { all: "All Active", match: "You Match", partial: "Partial — Check", mismatch: "Mismatch / Risk", roles: "Roles Only", fellowships: "Fellowships & LDPs Only" };
+  document.querySelectorAll("[data-etab]").forEach(b => {
+    const t = b.dataset.etab;
+    b.textContent = `${elabels[t]} (${ec[t] || 0})`;
+    b.classList.toggle("active", t === activeEligTab);
+  });
+
+  const vis = all.filter(x => {
+    if (activeEligTab === "all") return true;
+    if (activeEligTab === "roles" || activeEligTab === "fellowships") return x.kind === activeEligTab;
+    return x.elig_match === activeEligTab;
+  });
+  document.getElementById("eligRows").innerHTML = vis.map(x => {
+    const ic = x.elig_match === "match" ? "✓ " : x.elig_match === "mismatch" ? "✗ " : "⚠ ";
+    const bullets = (x.eligibility || []).map(b => {
+      const cls = b.ok === "yes" ? "elig-yes" : b.ok === "no" ? "elig-no" : "elig-warn";
+      const sym = b.ok === "yes" ? "✓" : b.ok === "no" ? "✗" : "⚠";
+      return `<li class="${cls}"><span class="elig-ic">${sym}</span><span>${esc(b.text)}</span></li>`;
+    }).join("");
+    return `<tr>
+      <td><span class="pill ${esc(x.elig_match)}">${ic}${esc(x.elig_label)}</span></td>
+      <td><strong>${esc(x.name)}</strong><br><span class="what">${esc(x.org)}</span><br><span class="what">${esc(x.sub)}</span></td>
+      <td><span class="pill ${esc(x.trackCls)}">${esc(x.trackLabel)}</span></td>
+      <td><ul class="elig-list" style="margin-top:0">${bullets}</ul></td>
+      <td><div class="row"><a class="btn ghost sm" href="${esc(x.url)}" target="_blank" rel="noopener">Open</a>
+        <button class="btn ok sm" type="button" data-rset="applied" data-rkey="${esc(x.key)}">Applied</button>
+        <button class="btn skip sm" type="button" data-rset="skipped" data-rkey="${esc(x.key)}">Skip</button></div></td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="what">No items match this eligibility filter.</td></tr>`;
+}
+
+function renderFellowships() {
+  const fcounts = { active: 0, match: 0, free: 0, cost: 0, leadership: 0, fellowship: 0, grant: 0, applied: 0, skipped: 0 };
+  FELL_ITEMS.forEach(f => {
+    const st = roleStatus[fKey(f)] || "active";
+    if (st === "applied") fcounts.applied++;
+    else if (st === "skipped") fcounts.skipped++;
+    else {
+      fcounts.active++;
+      if (f.elig_match === "match") fcounts.match++;
+      if (f.cost_type === "free") fcounts.free++; else fcounts.cost++;
+      if (fcounts[f.category] !== undefined) fcounts[f.category]++;
+    }
+  });
+  const flabels = { active: "Active", match: "You Match", free: "Free to Apply", cost: "Costs Money / Equity", leadership: "Leadership LDPs", fellowship: "Fellowships", grant: "Grants", applied: "Applied", skipped: "Skipped" };
+  document.querySelectorAll("[data-ftab]").forEach(b => {
+    const t = b.dataset.ftab;
+    b.textContent = `${flabels[t]} (${fcounts[t] || 0})`;
+    b.classList.toggle("active", t === activeFellTab);
+  });
+  const vis = FELL_ITEMS.filter(f => {
+    const st = roleStatus[fKey(f)] || "active";
+    if (activeFellTab === "applied") return st === "applied";
+    if (activeFellTab === "skipped") return st === "skipped";
+    if (st !== "active") return false;
+    if (activeFellTab === "active") return true;
+    if (activeFellTab === "match") return f.elig_match === "match";
+    if (activeFellTab === "free") return f.cost_type === "free";
+    if (activeFellTab === "cost") return f.cost_type !== "free";
+    return f.category === activeFellTab;
+  });
+  const catNames = { leadership: "Leadership LDP", fellowship: "Fellowship", grant: "Grant" };
+  document.getElementById("fellRows").innerHTML = vis.map(f => {
+    const k = fKey(f);
+    const st = roleStatus[k] || "active";
+    const costCls = f.cost_type === "free" ? "free" : f.cost_type === "paid" ? "paid" : "equity";
+    const costTxt = f.cost_type === "free" ? "Free to apply" : f.cost_type === "paid" ? "Costs money" : "Equity cost";
+    const statusBadge = st === "applied" ? '<span class="pill built">Applied</span> ' : st === "skipped" ? '<span class="pill open">Skipped</span> ' : "";
+    const watchBadge = f.status === "watchlist" ? '<br><span class="pill watch">Watchlist (next cycle)</span>' : "";
+    const reallocBadge = f.source_tag === "reallocated" ? ' <span class="pill cat">Re-allocated</span>' : "";
+    const resBadge = f.resume_ready ? `<br><span class="pill built" title="${esc(f.resume_ready)}">Resume ready</span>` : "";
+    const btns = st === "active"
+      ? `<button class="btn ok sm" type="button" data-rset="applied" data-rkey="${esc(k)}">Applied</button>
+         <button class="btn skip sm" type="button" data-rset="skipped" data-rkey="${esc(k)}">Skip</button>`
+      : `<button class="btn muted sm" type="button" data-rset="active" data-rkey="${esc(k)}">Restore</button>`;
+    return `<tr>
+      <td>${statusBadge}<span class="pill ${costCls}">${costTxt}</span><br><span class="pill cat" style="margin-top:4px">${catNames[f.category] || esc(f.category)}</span>${watchBadge}</td>
+      <td><strong>${esc(f.name)}</strong><br><span class="what">${esc(f.org)} · ${esc(f.where)}</span>${reallocBadge}${resBadge}<br><span class="what">${esc(f.cost_label)}</span></td>
+      <td><strong>${esc(f.deadline)}</strong><br><span class="what">${esc(f.award)}</span></td>
+      <td>${renderEligCell(f)}</td>
+      <td>${esc(f.fit)}</td>
+      <td><div class="row"><a class="btn ghost sm" href="${esc(f.url)}" target="_blank" rel="noopener">Open</a>${btns}</div></td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="what">No fellowships, grants, or LDPs in this view.</td></tr>`;
+}
+
+function renderRoles() {
+  const counts = { active: 0, match: 0, applied: 0, skipped: 0, all: DATA.roles.length, activeApply: 0, activeMaybe: 0 };
+  DATA.roles.forEach(r => {
+    const st = roleStatus[rKey(r)] || "active";
+    if (st === "applied") counts.applied++;
+    else if (st === "skipped") counts.skipped++;
+    else {
+      counts.active++;
+      if (r.elig_match === "match") counts.match++;
+      if (r.tier === "apply") counts.activeApply++; else counts.activeMaybe++;
+    }
+  });
+  const activeFellOpen = FELL_ITEMS.filter(f => (roleStatus[fKey(f)] || "active") === "active" && f.status !== "watchlist").length;
+  const totalMatches = counts.match + FELL_ITEMS.filter(f => (roleStatus[fKey(f)] || "active") === "active" && f.elig_match === "match").length;
+  document.querySelectorAll("[data-rtab]").forEach(b => {
+    const t = b.dataset.rtab;
+    const labels = { active: "Active", match: "You Match", applied: "Applied", skipped: "Skipped", all: "All" };
+    b.textContent = `${labels[t]} (${counts[t]})`;
+    b.classList.toggle("active", t === activeTab);
+  });
+  document.getElementById("tiles").innerHTML = [
+    [counts.activeApply, "active Apply roles"], [counts.activeMaybe, "active Maybes"], [activeFellOpen, "open Fellowships & LDPs"], [totalMatches, "full Eligibility matches"],
+    [DATA.resumes.filter(r => r.company !== "Master").length, "fresh tailored resumes"], [DATA.outreach.filter(o => !/^Sent/.test(o.proof_status || "")).length, "emails in your Drafts"],
+    [withAddr + " of " + DATA.outreach.length, "with an address to write to"], [DATA.funding.length, "funding rounds this week"]
+  ].map(t => `<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join("");
+
+  const visible = DATA.roles.filter(r => {
+    const st = roleStatus[rKey(r)] || "active";
+    if (activeTab === "all") return true;
+    if (activeTab === "match") return st === "active" && r.elig_match === "match";
+    return st === activeTab;
+  });
+  document.getElementById("roleRows").innerHTML = visible.map(r => {
+    const k = rKey(r);
+    const st = roleStatus[k] || "active";
+    const badge = st === "applied" ? '<span class="pill built">Applied</span>'
+                : st === "skipped" ? '<span class="pill open">Skipped</span>'
+                : `<span class="pill ${r.tier}">${r.tier === "apply" ? "Apply" : "Maybe"}</span>`;
+    const btns = st === "active"
+      ? `<button class="btn ok sm" type="button" data-rset="applied" data-rkey="${esc(k)}">Applied</button>
+         <button class="btn skip sm" type="button" data-rset="skipped" data-rkey="${esc(k)}">Skip</button>`
+      : `<button class="btn muted sm" type="button" data-rset="active" data-rkey="${esc(k)}">Restore</button>`;
+    return `<tr>
+      <td>${badge}</td>
+      <td><strong>${esc(r.role)}</strong><br><span class="what">${esc(r.company)}</span>${r.resume_ready ? `<br><span class="pill built" title="${esc(r.resume_ready)}">Resume ready</span>` : ""}</td>
+      <td>${esc(r.where)}<br><span class="what">${esc(r.pay)}</span></td>
+      <td>${renderEligCell(r)}</td>
+      <td>${esc(r.why)}</td>
+      <td><div class="row"><a class="btn ghost sm" href="${esc(r.url)}" target="_blank" rel="noopener">Open</a>${btns}</div></td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="what">No roles in this view.</td></tr>`;
+}
+
+document.getElementById("roleTabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-rtab]");
+  if (!b) return;
+  activeTab = b.dataset.rtab;
+  renderRoles();
+});
+document.getElementById("fellTabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-ftab]");
+  if (!b) return;
+  activeFellTab = b.dataset.ftab;
+  renderFellowships();
+});
+document.getElementById("eligTabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-etab]");
+  if (!b) return;
+  activeEligTab = b.dataset.etab;
+  renderEligibility();
+});
+document.getElementById("exportStatusBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(roleStatus, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "role_status.json";
+  a.click();
+};
+function handleStatusClick(e) {
+  const b = e.target.closest("[data-rset]");
+  if (!b) return;
+  const k = b.dataset.rkey, next = b.dataset.rset, prev = roleStatus[k];
+  if (next === "active") delete roleStatus[k];
+  else roleStatus[k] = next;
+  saveStatus();
+  renderRoles();
+  renderFellowships();
+  renderEligibility();
+  const label = next === "applied" ? "Marked as Applied" : next === "skipped" ? "Skipped (removed from Active)" : "Restored to Active";
+  showToast(label, k, prev);
+}
+document.getElementById("roleRows").addEventListener("click", handleStatusClick);
+document.getElementById("fellRows").addEventListener("click", handleStatusClick);
+document.getElementById("eligRows").addEventListener("click", handleStatusClick);
+
+document.getElementById("resumeRows").innerHTML = DATA.resumes.map(r => `<tr>
+  <td><strong>${esc(r.company === "Master" ? "General resume" : r.role)}</strong><br><span class="what">${esc(r.company === "Master" ? "Not tailored" : r.company)}</span>${r.url ? `<br><a href="${esc(r.url)}" target="_blank" rel="noopener">Posting</a>` : ""}</td>
+  <td><span class="mono" style="overflow-wrap:anywhere">${esc(r.file)}</span><br><span class="what">${r.pdf ? "PDF" : "No PDF yet: print the .html"} · ${esc(r.built)} · chosen by ${esc(r.by)}</span></td>
+  <td>${esc(r.leads)}</td>
+  <td>${r.missing.length ? "<ul class='list'>" + r.missing.map(m => `<li>${esc(m)}</li>`).join("") + "</ul>" : "Nothing obvious"}</td></tr>`).join("");
+renderBench();
+renderEligBaseline();
+renderRoles();
+renderFellowships();
+renderEligibility();
+const stateLabel = {founder:"Founder's address", shared:"Shared inbox", careers:"Careers inbox", missing:"No address found"};
+document.getElementById("cards").innerHTML = DATA.outreach.map((o, i) => `<article class="card">
+  <header><div><h3>${esc(o.company)}</h3><p class="what">${esc(o.what)} · ${esc(o.where)}</p></div><span class="pill ${o.contact_state}">${stateLabel[o.contact_state]}</span></header>
+  ${o.caution ? `<p class="caution">${esc(o.caution)}</p>` : ""}
+  <dl>
+    ${o.role ? `<dt>Their opening</dt><dd>${esc(o.role)}</dd>` : ""}
+    ${o.project ? `<dt>You offer</dt><dd>${esc(o.project)}</dd>` : ""}
+    ${o.proof ? `<dt>Proof sample</dt><dd>${esc(o.proof)} <span class="pill ${/^(Done|Draft ready)/.test(o.proof_status || "") ? "built" : "parked"}">${esc(o.proof_status || "Not started")}</span>${o.proof_link ? ` · <a href="${esc(o.proof_link)}" target="_blank" rel="noopener">open sample</a>` : ""}${o.proof_todo ? `<br><span class="what">Your part: ${esc(o.proof_todo)}</span>` : ""}</dd>` : ""}
+    <dt>Founder</dt><dd>${esc(o.founder)}${o.linkedin ? " · " + ext(o.linkedin, o.linkedin_label) : ""}</dd>
+    <dt>Send to</dt><dd>${o.to ? `<span class="mono">${esc(o.to)}</span><br>` : ""}<span class="what">${esc(o.to_note)}</span></dd>
+    ${(o.li_msg1 || o.li_msg2) ? `<dt>LinkedIn</dt><dd><span class="what">You send these by hand.${o.li_note ? " Use one of your 5 free notes a month here." : " Send the request without a note."}</span>${o.li_note ? `<br><b>Request note:</b> ${esc(o.li_note)}` : ""}${o.li_msg1 ? `<br><b>After they accept:</b> ${esc(o.li_msg1)}` : ""}${o.li_msg2 ? `<br><b>3 to 5 days later:</b> ${esc(o.li_msg2)}` : ""}</dd>` : ""}
+    <dt>Funding</dt><dd>${esc(o.funding)}${o.funding_url ? " · " + ext(o.funding_url, "source") : ""}</dd>
+    <dt>Links</dt><dd class="row">${ext(o.site, "Website")}${o.yc ? ext(o.yc, "YC page") : ""}${ext(o.jobs, "Jobs")}</dd>
+    <dt>Openings</dt><dd>${esc(o.jobs_note)}</dd>
+  </dl>
+  <details open><summary>${esc(o.subject)}</summary><pre id="body${i}">${esc(o.body)}</pre></details>
+  <p class="what">Review in your mailbox before sending${o.draft_to === o.to ? "" : (o.draft_to ? " (previously addressed to " + esc(o.draft_to) + ")" : "")}.</p>
+  <div class="row"><a class="btn" href="${esc(DATA.drafts_url || "https://mail.google.com/mail/#drafts")}" target="_blank" rel="noopener">Open Drafts</a><a class="btn ghost" href="${esc(o.gmail)}" target="_blank" rel="noopener">New copy in Gmail</a><button class="btn ghost" type="button" data-copy="${i}">Copy email</button></div>
+</article>`).join("");
+document.getElementById("tgRows").innerHTML = (DATA.telegram || []).map(o => `<tr>
+  <td><strong>${esc(o.company)}</strong>${o.site ? "<br>" + ext(o.site.startsWith("http") ? o.site : "https://" + o.site, "Website") : ""}</td>
+  <td>${esc(o.subject)}</td><td>${o.to ? `<span class="mono">${esc(o.to)}</span>${o.verified ? `<br><span class="pill ${o.verified === "valid" ? "founder" : o.verified === "invalid" ? "missing" : "shared"}">${{valid:"Verified", invalid:"Does not exist: do not use", accept_all:"Accept-all: may bounce"}[o.verified] || esc(o.verified)}</span>` : ""}` : '<span class="what">Not found yet</span>'}</td><td>${esc(o.created)}</td>
+  <td><div class="row" style="margin-bottom:6px">${o.gmail ? `<a class="btn ghost" href="${esc(o.gmail)}" target="_blank" rel="noopener">Open in Gmail</a>` : ""}</div><details><summary>Read</summary><pre>${esc(o.body)}</pre></details></td></tr>`).join("") || '<tr><td colspan="5" class="what">Nothing waiting.</td></tr>';
+document.getElementById("gapList").innerHTML = DATA.gaps.map(g => `<div class="gap">
+  <div><h3>${esc(g.gap)}</h3><span class="pill ${g.status}">${{built:"Built",needs:"Needs you",open:"Still open",parked:"Parked"}[g.status]}</span><small>${esc(g.effort)}</small></div>
+  <div><span class="lbl">Where it stands</span>${esc(g.state)}</div>
+  <div><span class="lbl">Fix or next step</span>${esc(g.fix)}</div></div>`).join("");
+document.getElementById("fundRows").innerHTML = DATA.funding.map(f => `<tr>
+  <td><strong>${esc(f.startup)}</strong>${f.fresh ? ' <span class="pill apply">Last 48h</span>' : ""}<br><span class="what">${esc(f.announced)}</span>${f.note ? `<br><span class="what">${esc(f.note)}</span>` : ""}</td>
+  <td>${esc(f.stage)}</td><td>${esc(f.amount)}</td><td>${esc(f.sector) || "Not found"}</td><td>${esc(f.city) || "Not found"}</td><td>${esc(f.founders) || "Not found"}</td>
+  <td><div class="row">${f.website ? ext(f.website, "Website") : '<span class="what">No website found</span>'}${ext(f.source, "Source")}</div></td></tr>`).join("");
+document.getElementById("lookRows").innerHTML = DATA.lookup.map((l, i) => `<tr><td class="num">${l.wired ? i + 1 : ""}</td><td><strong>${esc(l.name)}</strong></td><td>${esc(l.free)}</td>
+  <td><span class="pill ${l.off ? "open" : l.out ? "needs" : l.key ? "built" : l.wired ? "parked" : "open"}">${l.off ? "No API on this plan" : l.out ? "Out of credits this month" : l.key ? "Key added" : l.wired ? "No key, skipped" : "Website only"}</span></td><td class="mono">${esc(l.env) || ""}</td><td>${ext(l.signup, "Open")}</td></tr>`).join("");
+document.getElementById("fbRows").innerHTML = DATA.fallback.map(f => `<tr><td><strong>${esc(f.work)}</strong></td><td><ol style="margin:0;padding-left:18px">${f.chain.map(c => `<li class="mono">${esc(c)}</li>`).join("")}</ol></td><td>${esc(f.empty)}</td></tr>`).join("");
+const G = DATA.guide;
+document.getElementById("planCards").innerHTML = G.plans.map(p => `<article class="card"><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p>
+  <dl><dt>Runs</dt><dd>${esc(p.runs)}</dd><dt>Cost</dt><dd>${esc(p.cost)}</dd><dt>Good at</dt><dd>${esc(p.good)}</dd><dt>Weak at</dt><dd>${esc(p.weak)}</dd></dl></article>`).join("");
+document.getElementById("numRows").innerHTML = G.numbers.map(n => `<tr><td>${esc(n[0])}</td><td class="num">${esc(n[1])}</td></tr>`).join("");
+document.getElementById("routineRows").innerHTML = G.routine.map(n => `<tr><td style="white-space:nowrap"><strong>${esc(n[0])}</strong></td><td>${esc(n[1])}</td></tr>`).join("");
+document.getElementById("unproven").innerHTML = G.unproven.map(x => `<li>${esc(x)}</li>`).join("");
+document.getElementById("decide").innerHTML = G.decide.map(x => `<li>${esc(x)}</li>`).join("");
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const o = DATA.outreach[+b.dataset.copy];
+  const text = "Subject: " + o.subject + "\n\n" + o.body;
+  const done = ok => { b.textContent = ok ? "Copied" : "Copy failed, select the text"; setTimeout(() => b.textContent = "Copy email", 1800); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{
+  "_note": "Each task has its own chain, best model first. An entry is provider:name-or-part-of-name. Only models your keys can actually reach are used (the list is fetched from each provider once a day). When every model in a chain is used up, that task waits; nothing below the chain is tried because the output would not be worth using.",
+  "providers": {
+    "gemini": {
+      "kind": "gemini",
+      "env_var": "GEMINI_API_KEY",
+      "resets": "daily at 13:30 India time"
+    },
+    "groq": {
+      "kind": "openai",
+      "env_var": "GROQ_API_KEY",
+      "base_url": "https://api.groq.com/openai/v1",
+      "signup": "https://console.groq.com/keys"
+    },
+    "openrouter": {
+      "kind": "openai",
+      "env_var": "OPENROUTER_API_KEY",
+      "base_url": "https://openrouter.ai/api/v1",
+      "signup": "https://openrouter.ai/keys"
+    },
+    "cerebras": {
+      "kind": "openai",
+      "env_var": "CEREBRAS_API_KEY",
+      "base_url": "https://api.cerebras.ai/v1",
+      "signup": "https://cloud.cerebras.ai"
+    },
+    "mistral": {
+      "kind": "openai",
+      "env_var": "MISTRAL_API_KEY",
+      "base_url": "https://api.mistral.ai/v1",
+      "signup": "https://console.mistral.ai/api-keys"
+    },
+    "modelscope": {
+      "kind": "openai",
+      "env_var": "MODELSCOPE_API_TOKEN",
+      "base_url": "https://api-inference.modelscope.ai/v1",
+      "signup": "https://modelscope.cn/my/myaccesstoken"
+    }
+  },
+  "tasks": {
+    "write": {
+      "what": "Writing outreach emails",
+      "chain": [
+        "gemini:gemini-3.8-flash",
+        "gemini:gemini-3.7-flash",
+        "gemini:gemini-3.6-flash",
+        "gemini:gemini-3.5-flash",
+        "gemini:gemini-2.5-pro",
+        "gemini:gemini-3-flash",
+        "gemini:gemini-2.5-flash",
+        "mistral:mistral-large",
+        "openrouter:70b",
+        "groq:70b",
+        "cerebras:70b",
+        "modelscope:Qwen",
+        "modelscope:DeepSeek",
+        "gemini:gemini-3.5-flash-lite"
+      ],
+      "when_empty": "Smaller models write emails that fail the checks, so drafting waits for a writing model to come back."
+    },
+    "screen": {
+      "what": "Reading job postings",
+      "chain": [
+        "gemini:gemini-3.5-flash-lite",
+        "gemini:gemini-3.1-flash-lite",
+        "gemini:gemini-2.5-flash-lite",
+        "gemini:gemma-4-31b",
+        "gemini:gemma-4-26b",
+        "groq:70b",
+        "cerebras:70b",
+        "openrouter:70b",
+        "mistral:mistral-small",
+        "modelscope:Qwen",
+        "modelscope:DeepSeek",
+        "gemini:gemini-2.5-flash"
+      ],
+      "when_empty": "The stronger writing models are kept for emails, so screening waits."
+    },
+    "extract": {
+      "what": "Reading funding headlines",
+      "chain": [
+        "gemini:gemini-3.5-flash-lite",
+        "gemini:gemini-3.1-flash-lite",
+        "gemini:gemini-2.5-flash-lite",
+        "gemini:gemma-4-31b",
+        "gemini:gemma-4-26b",
+        "groq:70b",
+        "cerebras:70b",
+        "openrouter:70b",
+        "mistral:mistral-small",
+        "modelscope:Qwen",
+        "modelscope:DeepSeek"
+      ],
+      "when_empty": "Headlines stay queued and are read on the next run."
+    },
+    "search": {
+      "what": "Looking up founders with web search",
+      "chain": [
+        "gemini:gemini-3.5-flash-lite",
+        "gemini:gemini-3.1-flash-lite",
+        "gemini:gemini-3.6-flash",
+        "gemini:gemini-2.5-flash"
+      ],
+      "when_empty": "Only Gemini models can search the web here. Plan B does this step with Claude when these are unavailable."
+    },
+    "resume": {
+      "what": "Choosing resume lines for a posting",
+      "chain": [
+        "gemini:gemini-3.5-flash-lite",
+        "gemini:gemini-3.1-flash-lite",
+        "gemini:gemini-2.5-flash-lite",
+        "groq:70b",
+        "cerebras:70b",
+        "openrouter:70b",
+        "mistral:mistral-small",
+        "modelscope:Qwen",
+        "modelscope:DeepSeek",
+        "gemini:gemma-4-31b",
+        "gemini:gemini-2.5-flash"
+      ],
+      "when_empty": "A resume chosen by keyword rules is built instead, and redone when a model is back."
+    }
+  }
+}

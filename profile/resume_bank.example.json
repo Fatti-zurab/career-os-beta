@@ -1,0 +1,97 @@
+{
+  "_note": "Copy to profile/resume_bank.json (gitignored). Tailored resumes only pick, order, and combine lines from this file.",
+  "header": {
+    "name": "Your Name",
+    "phone": "+1 0000000000",
+    "email": "you@example.com",
+    "linkedin": "https://www.linkedin.com/in/your-handle/",
+    "place": "Your City / University",
+    "github": "https://github.com/your-handle"
+  },
+  "headlines": {
+    "product": "Product Intern | Associate Product Manager",
+    "founders_office": "Founder's Associate | Strategy & Operations",
+    "operations": "Operations & Strategy Intern",
+    "gtm": "GTM & Growth Intern",
+    "analytics": "Business & Data Analyst Intern",
+    "general": "Product, Strategy & Operations"
+  },
+  "summaries": {
+    "product": "Replace with a 2-sentence product-focused summary.",
+    "founders_office": "Replace with a 2-sentence founder's office summary.",
+    "operations": "Replace with a 2-sentence operations summary.",
+    "gtm": "Replace with a 2-sentence GTM/growth summary.",
+    "analytics": "Replace with a 2-sentence analytics summary.",
+    "general": "Replace with a 2-sentence general summary."
+  },
+  "experience": [
+    {
+      "id": "exp_1",
+      "title": "Example Company",
+      "date": "Jun 2025 - Aug 2025",
+      "sub": "Intern",
+      "bullets": [
+        {
+          "id": "exp_1_b1",
+          "group": "exp_1_b1",
+          "text": "Replace with a verified, metric-backed bullet from your experience.",
+          "tags": ["product", "operations", "strategy", "analytics", "gtm"]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj_1",
+      "title": "Example Project",
+      "date": "Jan 2026",
+      "sub": "Tools / Stack",
+      "bullets": [
+        {
+          "id": "proj_1_b1",
+          "group": "proj_1",
+          "text": "Replace with a verified project bullet.",
+          "tags": ["product", "ai", "analytics", "operations", "strategy"]
+        }
+      ]
+    }
+  ],
+  "honors": [
+    {
+      "id": "honor_1",
+      "group": "honor_1",
+      "label": "Scholarship / Award",
+      "text": "Replace with a verified scholarship, hackathon win, or leadership role.",
+      "tags": ["product", "strategy", "operations", "analytics", "gtm"]
+    }
+  ],
+  "certs": [
+    {
+      "id": "cert_1",
+      "text": "Replace with a completed course or certification.",
+      "always": true,
+      "tags": ["ai", "analytics", "product"]
+    }
+  ],
+  "education": {
+    "title": "Your University",
+    "date": "2023 - 2027",
+    "sub": "Your Degree",
+    "coursework": "Relevant Coursework: Replace with your relevant courses."
+  },
+  "skills": {
+    "Product & Strategy": ["Market Sizing", "Competitive Analysis", "KPI Design", "GTM Strategy"],
+    "AI & Automation": ["Python", "Prompt Engineering", "Workflow Automation"],
+    "Data & Analytics": ["SQL", "Excel", "Google Sheets"],
+    "Tools & Infra": ["Git/GitHub", "PowerPoint"],
+    "Stretch_ATS": ["Power BI", "Tableau", "HubSpot", "Jira", "Notion"]
+  },
+  "skill_sets": {
+    "product": ["Product & Strategy", "AI & Automation", "Data & Analytics"],
+    "founders_office": ["Product & Strategy", "AI & Automation", "Tools & Infra"],
+    "operations": ["AI & Automation", "Data & Analytics", "Tools & Infra"],
+    "gtm": ["Product & Strategy", "AI & Automation", "Tools & Infra"],
+    "analytics": ["Data & Analytics", "AI & Automation", "Product & Strategy"],
+    "general": ["Product & Strategy", "AI & Automation", "Data & Analytics"]
+  }
+}

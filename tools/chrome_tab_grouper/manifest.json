@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Job Hunt Tab Grouper",
+  "version": "1.0",
+  "description": "One-click native Chrome Tab Groups for your Job-Hunting System (Hub, Submit Now, Fellowships, Apply + CL, Apply Queue, PDFs, Profiles).",
+  "permissions": ["tabs", "tabGroups"],
+  "action": {
+    "default_title": "Group Job Hunt Tabs",
+    "default_popup": "popup.html"
+  }
+}

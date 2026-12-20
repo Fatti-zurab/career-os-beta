@@ -1,0 +1,12 @@
+{
+  "_note": "Two fallback chains used when the plain methods are not enough. 'fetch' reads a web page that a direct request could not (blocked, or built by scripts). 'search' is a web search for plan A. Each is tried in order; a service with no key in .env is skipped; one that runs out is skipped until it resets.",
+  "fetch": [
+    {"name": "TinyFish Fetch", "env_var": "TINYFISH_API_KEY", "kind": "tinyfish_fetch", "free": "1,000 pages a day", "resets": "day", "signup": "https://agent.tinyfish.ai/api-keys"},
+    {"name": "scrape.do", "env_var": "SCRAPEDO_TOKEN", "kind": "scrapedo", "free": "monthly free credits; a page that needs a browser costs several", "resets": "month", "signup": "https://scrape.do/"},
+    {"name": "Firecrawl", "env_var": "FIRECRAWL_API_KEY", "kind": "firecrawl_scrape", "free": "free credits on sign-up", "resets": "month", "signup": "https://www.firecrawl.dev/app/api-keys"}
+  ],
+  "search": [
+    {"name": "TinyFish Search", "env_var": "TINYFISH_API_KEY", "kind": "tinyfish_search", "free": "12,000 searches a day", "resets": "day", "signup": "https://agent.tinyfish.ai/api-keys"},
+    {"name": "Firecrawl Search", "env_var": "FIRECRAWL_API_KEY", "kind": "firecrawl_search", "free": "free credits on sign-up", "resets": "month", "signup": "https://www.firecrawl.dev/app/api-keys"}
+  ]
+}

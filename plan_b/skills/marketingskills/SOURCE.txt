@@ -1,0 +1,2 @@
+Copied from https://github.com/coreyhaines31/marketingskills at commit 5b2b400 on 23 Nov 2026 (MIT licence, see LICENSE).
+Only cold-email and copy-editing are kept. plan_b/OUTREACH_STYLE.md is the adapted version the daily run follows; these files are reference material.

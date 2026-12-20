@@ -1,0 +1,14 @@
+{
+  "_note": "Copy to profile/form_defaults.json (gitignored). Stores your personal defaults for forms and scripts.",
+  "full_name": "Your Name",
+  "email_personal": "you@example.com",
+  "email_campus": "",
+  "phone": "+1 0000000000",
+  "linkedin": "https://www.linkedin.com/in/your-handle/",
+  "github": "https://github.com/your-handle",
+  "portfolio": "",
+  "university": "Your University",
+  "degree": "Your Degree",
+  "graduation_year": "2027",
+  "location": "Your City, Country"
+}

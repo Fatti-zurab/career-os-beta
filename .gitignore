@@ -1,0 +1,54 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Personal Config & Profile (NEVER commit — each user keeps their own local copies)
+config/settings.json
+config/alumni_companies.csv
+config/lookup_queue.csv
+config/company_notes.csv
+profile/*.json
+!profile/*.example.json
+
+# Databases & Local Runtime Data
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Personal Tracking, Drafts, Board Outputs & Handoff State
+output/
+handoff/
+HANDOFF_LATEST.md
+plan_b/pages/
+plan_b/digests/
+plan_b/work/
+plan_b/outreach.jsonl
+plan_b/screened.jsonl
+plan_b/voice_profile.md
+_resume_inputs/
+_recovered_context/
+.chrome_profile/
+
+# Compiled Cover Letters (keep templates tracked)
+templates/cover_letters/*.pdf
+templates/cover_letters/*.aux
+templates/cover_letters/*.log
+templates/cover_letters/*.out
+templates/cover_letters/cover_*.tex
+!templates/cover_letters/cover_example.tex
+
+# Logs, Caches & Build Artifacts
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db

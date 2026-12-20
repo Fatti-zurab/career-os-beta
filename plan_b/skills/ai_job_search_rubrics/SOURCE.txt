@@ -1,0 +1,8 @@
+Source: https://github.com/ai-job-search-dev/ai-job-search (framework_version: 1.0.1)
+Imported: 2026-12-19
+
+Files imported into job-hunting-system:
+- tools/verify_pdf.py (ATS text-layer, page-count, ASCII-date & keyword verifier; adapted DUMP_TEXT_DIRS to include output/ and templates/)
+- tools/verify_layout.py (page layout / hole / orphan checker; optional Poppler pdftotext -bbox)
+- templates/cover_letters/ (cover.cls, cover_example.tex, OpenFonts/ for xelatex cover letters)
+- plan_b/skills/ai_job_search_rubrics/ (06-cover-letter-templates.md, 07-interview-prep.md, 09-web-research.md, 10-echo-traps.md, interview-workflow.md, upskill-workflow.md)

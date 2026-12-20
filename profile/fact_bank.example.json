@@ -1,0 +1,9 @@
+{
+  "_note": "Copy to profile/fact_bank.json (gitignored). Every claim in your resumes and outreach emails must be grounded here.",
+  "name": "Your Name",
+  "signature": "Your Name\nYour Title / Degree, University\nemail@example.com | https://linkedin.com/in/your-handle",
+  "availability": "Available from Month YYYY",
+  "facts": [
+    "Replace with your real, verifiable achievements, metrics, internships, and projects."
+  ]
+}
